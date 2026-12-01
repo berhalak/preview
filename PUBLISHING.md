@@ -1,4 +1,4 @@
-# Publishing Guide for @berhalak/preview
+# Publishing Guide for @berhalak/app
 
 ## Prerequisites
 
@@ -19,7 +19,7 @@
 - [ ] Test the CLI locally:
   ```bash
   npm test
-  node bin/preview.js examples/demo.ts
+  node bin/app.js examples/demo.ts
   ```
 - [ ] Check which files will be published:
   ```bash
@@ -38,10 +38,10 @@ This shows what files will be included in the package.
 ### 2. Test installation locally
 ```bash
 npm pack
-npm install -g berhalak-preview-1.0.0.tgz
-preview examples/demo.html
-npm uninstall -g @berhalak/preview
-rm berhalak-preview-1.0.0.tgz
+npm install -g berhalak-app-1.0.0.tgz
+app examples/demo.html
+npm uninstall -g @berhalak/app
+rm berhalak-app-1.0.0.tgz
 ```
 
 ### 3. Publish to npm
@@ -49,25 +49,25 @@ rm berhalak-preview-1.0.0.tgz
 npm publish
 ```
 
-For scoped packages (like `@berhalak/preview`), the package is public by default due to `publishConfig.access: "public"` in package.json.
+For scoped packages (like `@berhalak/app`), the package is public by default due to `publishConfig.access: "public"` in package.json.
 
 ### 4. Verify publication
 ```bash
-npm view @berhalak/preview
+npm view @berhalak/app
 ```
 
 ## Installing the Published Package
 
 Users can install it globally:
 ```bash
-npm install -g @berhalak/preview
+npm install -g @berhalak/app
 ```
 
 Then use it:
 ```bash
-preview index.html
-preview app.js
-preview main.ts
+app index.html
+app app.js
+app main.ts
 ```
 
 ## Updating the Package
@@ -94,8 +94,8 @@ preview main.ts
 ⚠️ **Warning**: Unpublishing is permanent and should be avoided!
 
 ```bash
-npm unpublish @berhalak/preview@1.0.0  # unpublish specific version
-npm unpublish @berhalak/preview --force  # unpublish entire package
+npm unpublish @berhalak/app@1.0.0  # unpublish specific version
+npm unpublish @berhalak/app --force  # unpublish entire package
 ```
 
 ## Version History

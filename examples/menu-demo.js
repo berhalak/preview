@@ -1,9 +1,9 @@
-// Demo showing how to use the PreviewAPI to create custom menus
+// Demo showing how to use the DesktopAPI to create custom menus
 
 document.body.innerHTML = `
   <div style="padding: 40px; font-family: sans-serif; max-width: 800px; margin: 0 auto;">
-    <h1>🎛️ Preview Menu API Demo</h1>
-    <p>This demo shows how to use the <code>PreviewAPI</code> to customize the application menu.</p>
+    <h1>🎛️ Desktop Menu API Demo</h1>
+    <p>This demo shows how to use the <code>DesktopAPI</code> to customize the application menu.</p>
     
     <div style="margin: 30px 0;">
       <h2>Current Status:</h2>
@@ -15,9 +15,9 @@ document.body.innerHTML = `
     <div style="margin: 30px 0;">
       <h2>Available API:</h2>
       <ul>
-        <li><code>PreviewAPI.setMenu(template)</code> - Set custom menu</li>
-        <li><code>PreviewAPI.addMenuItem(label, submenu)</code> - Add menu item</li>
-        <li><code>PreviewAPI.onMenuAction(id, handler)</code> - Handle menu actions</li>
+        <li><code>DesktopAPI.setMenu(template)</code> - Set custom menu</li>
+        <li><code>DesktopAPI.addMenuItem(label, submenu)</code> - Add menu item</li>
+        <li><code>DesktopAPI.onMenuAction(id, handler)</code> - Handle menu actions</li>
       </ul>
     </div>
 
@@ -47,24 +47,24 @@ function updateStatus(message) {
 }
 
 // Register menu action handlers
-PreviewAPI.onMenuAction('action1', () => {
+DesktopAPI.onMenuAction('action1', () => {
   updateStatus('Action 1 clicked! 🎉');
   alert('You clicked Action 1 from the menu!');
 });
 
-PreviewAPI.onMenuAction('action2', () => {
+DesktopAPI.onMenuAction('action2', () => {
   updateStatus('Action 2 clicked! 🎊');
   console.log('Action 2 triggered');
 });
 
-PreviewAPI.onMenuAction('hello', () => {
+DesktopAPI.onMenuAction('hello', () => {
   updateStatus('Hello clicked! 👋');
   alert('Hello from the menu!');
 });
 
-PreviewAPI.onMenuAction('about', () => {
+DesktopAPI.onMenuAction('about', () => {
   updateStatus('About clicked! ℹ️');
-  alert('Preview Menu API Demo\nVersion 1.0.0');
+  alert('Desktop Menu API Demo\nVersion 1.0.0');
 });
 
 // Button: Create custom menu
@@ -98,7 +98,7 @@ document.getElementById('createMenu').addEventListener('click', async () => {
     }
   ];
 
-  const result = await PreviewAPI.setMenu(menuTemplate);
+  const result = await DesktopAPI.setMenu(menuTemplate);
   if (result.success) {
     updateStatus('Custom menu created! ✨');
   } else {
@@ -108,7 +108,7 @@ document.getElementById('createMenu').addEventListener('click', async () => {
 
 // Button: Add menu item
 document.getElementById('addItem').addEventListener('click', async () => {
-  const result = await PreviewAPI.addMenuItem('Custom', [
+  const result = await DesktopAPI.addMenuItem('Custom', [
     { label: 'Say Hello', id: 'hello', accelerator: 'CmdOrCtrl+H' },
     { type: 'separator' },
     { label: 'Open DevTools', role: 'toggleDevTools' }

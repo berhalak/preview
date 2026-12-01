@@ -1,24 +1,35 @@
-const { app, BrowserWindow, ipcMain, Menu } = require('electron');
+const { app, BrowserWindow, ipcMain, Menu, dialog, screen } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const os = require('os');
 const { startWatcher } = require('./previewServer');
 
 let mainWindow;
+// Resolves once the window is on screen; Wayland ignores size changes made before that.
+let windowShown;
 let watcher;
 let tempDir;
 let currentMenuTemplate = [];
-const filePath = process.argv[2] || process.env.PREVIEW_FILE;
 const cwd = process.env.PREVIEW_CWD || process.cwd();
+let filePath;
+let fileName;
+let fileExt;
+let fileNameWithoutExt;
 
-if (!filePath) {
-  console.error('No file path provided');
-  app.quit();
+// The file named on the command line. Run from source (`electron src/main.js <file>`)
+// it comes after the main script, in the packaged binary (`app <file>`) right after the binary.
+function fileFromArgs() {
+  const args = process.argv.slice(app.isPackaged ? 1 : 2).filter(arg => !arg.startsWith('-'));
+  return args[0] ? path.resolve(cwd, args[0]) : process.env.PREVIEW_FILE;
 }
 
-const fileName = path.basename(filePath);
-const fileExt = path.extname(filePath).toLowerCase();
-const fileNameWithoutExt = path.basename(filePath, fileExt);
+async function fileFromDialog() {
+  const { canceled, filePaths } = await dialog.showOpenDialog({
+    properties: ['openFile'],
+    filters: [{ name: 'Pages and scripts', extensions: ['html', 'js', 'ts', 'jsx', 'tsx'] }],
+  });
+  return canceled ? undefined : filePaths[0];
+}
 // Create unique temp directory for this instance
 const sessionId = Date.now() + '-' + Math.random().toString(36).substr(2, 9);
 tempDir = path.join(os.tmpdir(), 'preview-electron', sessionId);
@@ -28,11 +39,17 @@ function createWindow() {
     width: 800,
     height: 600,
     title: `${fileNameWithoutExt}`,
+    show: false,
     webPreferences: {
       nodeIntegration: true, // 👈 pełny dostęp do Node.js
       contextIsolation: false,
+      preload: path.join(__dirname, 'preload.js'),
+      additionalArguments: [`--app-file=${filePath}`],
     },
   });
+
+  windowShown = new Promise(resolve => mainWindow.once('show', () => setTimeout(resolve, 100)));
+  mainWindow.once('ready-to-show', () => mainWindow.show());
 
   // Load the appropriate file
   loadFile();
@@ -65,7 +82,16 @@ function reloadWindow() {
   }
 }
 
-app.whenReady().then(() => {
+app.whenReady().then(async () => {
+  filePath = fileFromArgs() || await fileFromDialog();
+  if (!filePath) {
+    app.quit();
+    return;
+  }
+  fileName = path.basename(filePath);
+  fileExt = path.extname(filePath).toLowerCase();
+  fileNameWithoutExt = path.basename(filePath, fileExt);
+
   createWindow();
 
   // Start file watcher
@@ -98,6 +124,32 @@ ipcMain.handle('get-file-info', () => {
     cwd,
     tempDir
   };
+});
+
+// Sets the page area of the window, limited to the work area of the screen the window is on.
+ipcMain.handle('set-content-size', async (event, { width, height }) => {
+  await windowShown;
+  if (!mainWindow) return;
+  const area = screen.getDisplayMatching(mainWindow.getBounds()).workArea;
+  const [outerWidth, outerHeight] = mainWindow.getSize();
+  const [innerWidth, innerHeight] = mainWindow.getContentSize();
+  mainWindow.setContentSize(
+    Math.round(Math.min(width, area.width - (outerWidth - innerWidth))),
+    Math.round(Math.min(height, area.height - (outerHeight - innerHeight))),
+  );
+});
+
+// Moves the window to x, y when that point is on some screen, otherwise centers it.
+ipcMain.handle('place-window', async (event, { x, y }) => {
+  await windowShown;
+  if (!mainWindow) return;
+  const onScreen = Number.isFinite(x) && Number.isFinite(y) && screen.getAllDisplays().some(({ workArea: a }) =>
+    x >= a.x && y >= a.y && x < a.x + a.width && y < a.y + a.height);
+  if (onScreen) {
+    mainWindow.setPosition(x, y);
+  } else {
+    mainWindow.center();
+  }
 });
 
 // IPC handler for setting custom menu

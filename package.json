@@ -1,18 +1,20 @@
 {
-  "name": "@berhalak/preview",
+  "name": "@berhalak/app",
   "version": "1.0.3",
-  "description": "A CLI tool to preview HTML, JS, and TS files in an Electron window with auto-reload",
+  "description": "Opens HTML, JS, TS, JSX and TSX files in an Electron window with auto-reload",
   "main": "src/main.js",
   "bin": {
-    "preview": "./bin/preview.js"
+    "app": "./bin/app.js"
   },
   "scripts": {
-    "test": "node bin/preview.js examples/demo.html",
-    "test:ts": "node bin/preview.js examples/demo.ts",
-    "test:node": "node bin/preview.js examples/node.js",
-    "test:node:ts": "node bin/preview.js examples/node.ts",
-    "test:menu": "node bin/preview.js examples/menu-demo.js",
-    "prepublishOnly": "echo 'Ready to publish!'"
+    "dev": "electron src/main.js --no-sandbox examples/demo.ts",
+    "start": "dist/linux-unpacked/app --no-sandbox",
+    "build": "electron-builder --linux dir",
+    "clean": "rm -rf dist",
+    "deploy": "npm run clean && npm run build && node scripts/deploy.js",
+    "demo:html": "electron src/main.js --no-sandbox examples/demo.html",
+    "demo:node": "electron src/main.js --no-sandbox examples/node.ts",
+    "demo:menu": "electron src/main.js --no-sandbox examples/menu-demo.js"
   },
   "keywords": [
     "preview",
@@ -32,12 +34,12 @@
   "author": "berhalak",
   "repository": {
     "type": "git",
-    "url": "https://github.com/berhalak/preview.git"
+    "url": "https://github.com/berhalak/app.git"
   },
   "bugs": {
-    "url": "https://github.com/berhalak/preview/issues"
+    "url": "https://github.com/berhalak/app/issues"
   },
-  "homepage": "https://github.com/berhalak/preview#readme",
+  "homepage": "https://github.com/berhalak/app#readme",
   "license": "MIT",
   "files": [
     "bin/",
@@ -46,17 +48,32 @@
     "README.md"
   ],
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
   "publishConfig": {
     "access": "public"
   },
   "dependencies": {
-    "electron": "^39.2.1",
     "esbuild": "^0.19.0",
     "chokidar": "^3.5.3"
   },
   "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
     "typescript": "^5.3.0"
+  },
+  "productName": "App",
+  "build": {
+    "appId": "com.berhalak.app",
+    "executableName": "app",
+    "asar": false,
+    "files": [
+      "bin/**",
+      "src/**",
+      "package.json"
+    ],
+    "linux": {
+      "category": "Development"
+    }
   }
 }

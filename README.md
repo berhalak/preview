@@ -1,4 +1,4 @@
-# 🔍 Preview CLI (coded mostly by AI)
+# App (coded mostly by AI)
 
 A powerful CLI tool that instantly opens and previews `.html`, `.js`, and `.ts` files in an Electron window with automatic hot-reloading.
 
@@ -24,25 +24,47 @@ npm install
 npm install -g .
 ```
 
-After global installation, the `preview` command will be available system-wide.
+After global installation, the `app` command will be available system-wide.
+
+## 🖥️ Install on Ubuntu
+
+Requires Node 24 (`nvm use`).
+
+```bash
+npm install
+npm run deploy
+```
+
+This builds the app and installs it for the current user: the program in
+`~/.local/share/berhalak-app`, the `app` command in `~/.local/bin`, an "App" entry
+in the application menu, and "Open with App" for `.html`, `.js`, `.ts`, `.jsx`
+and `.tsx` files. Started from the menu without a file, it asks for one.
+
+## 📜 Scripts
+
+- `npm run dev` runs from source on `examples/demo.ts`
+- `npm run build` packages the app into `dist/linux-unpacked`
+- `npm start` runs the packaged app
+- `npm run clean` removes `dist`
+- `npm run deploy` cleans, builds and installs locally
 
 ## 🚀 Usage
 
 ### Basic Usage
 ```bash
-preview <path-to-file>
+app <path-to-file>
 ```
 
 ### Examples
 ```bash
 # Preview an HTML file
-preview index.html
+app index.html
 
 # Preview a JavaScript file
-preview app.js
+app app.js
 
 # Preview a TypeScript file (auto-transpiles)
-preview demo.ts
+app demo.ts
 ```
 
 ## 🎯 How It Works
@@ -65,9 +87,9 @@ preview demo.ts
 ## 📁 Project Structure
 
 ```
-preview/
+app/
 ├── bin/
-│   └── preview.js         # CLI entry point with shebang
+│   └── app.js             # CLI entry point with shebang
 ├── src/
 │   ├── main.js            # Electron main process
 │   ├── previewServer.js   # File watcher & esbuild transpiler
@@ -149,15 +171,25 @@ document.body.innerHTML = `
 </html>
 ```
 
-## 🎛️ Preview API
+## 🎛️ Desktop API
 
-When running JavaScript or TypeScript files, a global `PreviewAPI` object is available to interact with the preview window.
+Every opened file (HTML, JavaScript or TypeScript) gets a global `DesktopAPI` object to interact with its window.
+
+### Window Size
+
+Each file remembers its window size and position (in `localStorage`, under the file's path).
+The first time a file is opened, the window grows to show the whole page, up to the screen size.
+
+```typescript
+DesktopAPI.setSize(1024, 768);   // page area of the window
+DesktopAPI.fitToContent();       // grow to show the whole page
+```
 
 ### Menu Customization
 
 ```typescript
 // Set a complete custom menu
-PreviewAPI.setMenu([
+DesktopAPI.setMenu([
   {
     label: 'File',
     submenu: [
@@ -177,18 +209,18 @@ PreviewAPI.setMenu([
 ]);
 
 // Add a single menu item
-PreviewAPI.addMenuItem('Custom', [
+DesktopAPI.addMenuItem('Custom', [
   { label: 'Say Hello', id: 'hello', accelerator: 'CmdOrCtrl+H' },
   { label: 'Open DevTools', role: 'toggleDevTools' }
 ]);
 
 // Handle menu actions
-PreviewAPI.onMenuAction('action1', () => {
+DesktopAPI.onMenuAction('action1', () => {
   console.log('Action 1 triggered!');
   alert('You clicked Action 1');
 });
 
-PreviewAPI.onMenuAction('hello', () => {
+DesktopAPI.onMenuAction('hello', () => {
   console.log('Hello from menu!');
 });
 ```
@@ -206,7 +238,7 @@ Electron provides built-in menu roles:
 
 Run the menu demo to see it in action:
 ```bash
-preview examples/menu-demo.ts
+app examples/menu-demo.ts
 ```
 
 ## 🧪 Testing
@@ -216,15 +248,15 @@ preview examples/menu-demo.ts
 npm test
 
 # Or manually test with your own files
-preview examples/demo.html
-preview examples/demo.js
-preview examples/demo.ts
+app examples/demo.html
+app examples/demo.js
+app examples/demo.ts
 ```
 
 ## 🎯 Development Workflow
 
 1. Create your HTML/JS/TS file
-2. Run `preview <filename>`
+2. Run `app <filename>`
 3. Edit the file in your favorite editor
 4. Save - watch it reload automatically! ✨
 5. See the "Reloaded ✨" toast notification
@@ -232,7 +264,7 @@ preview examples/demo.ts
 ## 🔧 Troubleshooting
 
 ### Command not found
-If `preview` command is not found after global installation:
+If `app` command is not found after global installation:
 ```bash
 npm link
 ```
@@ -241,10 +273,10 @@ npm link
 Make sure to provide the correct path to the file:
 ```bash
 # Use absolute path
-preview /full/path/to/file.ts
+app /full/path/to/file.ts
 
 # Or relative path from current directory
-preview ./src/app.ts
+app ./src/app.ts
 ```
 
 ### TypeScript compilation errors

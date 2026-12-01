@@ -8,10 +8,10 @@ const fs = require('fs');
 const args = process.argv.slice(2);
 
 if (args.length === 0) {
-  console.error('Usage: preview <path-to-file>');
-  console.error('Example: preview index.html');
-  console.error('         preview index.js');
-  console.error('         preview index.ts');
+  console.error('Usage: app <path-to-file>');
+  console.error('Example: app index.html');
+  console.error('         app index.js');
+  console.error('         app index.ts');
   process.exit(1);
 }
 
@@ -29,7 +29,7 @@ const electronPath = require('electron');
 const mainPath = path.join(__dirname, '..', 'src', 'main.js');
 
 // Launch Electron with the file path as an argument
-const electronProcess = spawn(electronPath, [mainPath, absoluteFilePath], {
+const electronProcess = spawn(electronPath, [mainPath, '--no-sandbox', absoluteFilePath], {
   stdio: 'inherit',
   env: {
     ...process.env,

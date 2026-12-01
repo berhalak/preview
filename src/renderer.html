@@ -60,54 +60,11 @@
         const fileNameWithoutExt = path.basename(filePath, fileExt);
         document.title = `${fileNameWithoutExt}`;
         
-        // Expose Preview API globally before loading the script
-        window.PreviewAPI = {
-          /**
-           * Set a custom menu for the window
-           * @param {Array} menuTemplate - Electron menu template
-           * @example
-           * PreviewAPI.setMenu([
-           *   {
-           *     label: 'File',
-           *     submenu: [
-           *       { label: 'New', click: () => console.log('New') },
-           *       { label: 'Open', click: () => console.log('Open') }
-           *     ]
-           *   }
-           * ]);
-           */
-          setMenu: async (menuTemplate) => {
-            return await ipcRenderer.invoke('set-menu', menuTemplate);
-          },
-
-          /**
-           * Add a menu item to the window
-           * @param {string} label - Menu label
-           * @param {Array} submenu - Array of submenu items
-           * @example
-           * PreviewAPI.addMenuItem('Custom', [
-           *   { label: 'Action 1', accelerator: 'CmdOrCtrl+1' },
-           *   { label: 'Action 2', accelerator: 'CmdOrCtrl+2' }
-           * ]);
-           */
-          addMenuItem: async (label, submenu) => {
-            return await ipcRenderer.invoke('add-menu-item', { label, submenu });
-          },
-
-          /**
-           * Register a menu action handler
-           * @param {string} id - Unique action ID
-           * @param {Function} handler - Function to call when action is triggered
-           */
-          onMenuAction: (id, handler) => {
-            ipcRenderer.on(`menu-action-${id}`, handler);
-          }
-        };
-        
         // Function to load the user's script
         const loadScript = (scriptPath) => {
           const script = document.createElement('script');
           script.src = scriptPath;
+          script.onload = () => window.dispatchEvent(new Event('app:script-loaded'));
           script.onerror = (e) => {
             console.error('Failed to load script:', e);
             document.body.innerHTML = `
